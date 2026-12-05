@@ -1,0 +1,15 @@
+Pydantic
+starlette
+numpy
+pandas
+fastapi
+uvicorn
+asyncpg
+pydantic-settings
+sqlmodel
+greenlet
+passlib
+bcrypt==4.0.1
+pyjwt
+redis>=4.2.0
+docker

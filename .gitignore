@@ -1,0 +1,5 @@
+env/
+__pycache__
+.env
+venv/
+fastapi_local_backup.dump

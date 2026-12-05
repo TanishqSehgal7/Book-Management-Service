@@ -1,0 +1,102 @@
+books = [
+  {
+    "id": 101,
+    "bookName": "Clean Code",
+    "author": "Robert C. Martin",
+    "publicationDate": "2008-08-01",
+    "languages": ["English"],
+    "genre": ["Programming", "Software Engineering"],
+    "publisher": "Prentice Hall",
+    "pages": 464,
+    "isbn": "978-0132350884",
+    "format": "Paperback",
+    "rating": 4.7
+  },
+  {
+    "id": 102,
+    "bookName": "The Alchemist",
+    "author": "Paulo Coelho",
+    "publicationDate": "1988-04-15",
+    "languages": ["Portuguese", "English", "Hindi", "Spanish"],
+    "genre": ["Fiction", "Philosophical"],
+    "publisher": "HarperOne",
+    "pages": 208,
+    "format": "Hardcover",
+    "rating": 4.5
+  },
+  {
+    "id": 103,
+    "bookName": "Sapiens: A Brief History of Humankind",
+    "author": "Yuval Noah Harari",
+    "publicationDate": "2011-01-01",
+    "languages": ["English"],
+    "genre": ["History", "Anthropology", "Non-Fiction"],
+    "publisher": "Harvill Secker",
+    "pages": 498,
+    "isbn": "978-0062316097",
+    "format": "Ebook",
+    "rating": 4.6
+  },
+  {
+    "id": 104,
+    "bookName": "Atomic Habits",
+    "author": "James Clear",
+    "publicationDate": "2018-10-16",
+    "languages": ["English"],
+    "genre": ["Self-Help", "Psychology"],
+    "publisher": "Avery",
+    "pages": 320,
+    "format": "Audiobook",
+    "rating": 4.8,
+    "durationHours": 5.5
+  },
+  {
+    "id": 105,
+    "bookName": "The Pragmatic Programmer",
+    "author": "Andrew Hunt & David Thomas",
+    "publicationDate": "1999-10-20",
+    "languages": ["English"],
+    "genre": ["Programming", "Technology"],
+    "publisher": "Addison-Wesley",
+    "pages": 352,
+    "isbn": "978-0201616224",
+    "format": "Paperback",
+    "rating": 4.7
+  },
+  {
+    "id": 106,
+    "bookName": "Harry Potter and the Philosopher's Stone",
+    "author": "J.K. Rowling",
+    "publicationDate": "1997-06-26",
+    "languages": ["English", "French", "German", "Hindi"],
+    "genre": ["Fantasy", "Adventure"],
+    "publisher": "Bloomsbury",
+    "pages": 223,
+    "format": "Hardcover",
+    "rating": 4.9
+  },
+  {
+    "id": 107,
+    "bookName": "Thinking, Fast and Slow",
+    "author": "Daniel Kahneman",
+    "publicationDate": "2011-10-25",
+    "languages": ["English"],
+    "genre": ["Psychology", "Behavioral Economics"],
+    "publisher": "Farrar, Straus and Giroux",
+    "pages": 512,
+    "format": "Paperback",
+    "rating": 4.4
+  },
+  {
+    "id": 108,
+    "bookName": "Ikigai",
+    "author": "Héctor García & Francesc Miralles",
+    "publicationDate": "2016-04-01",
+    "languages": ["English", "Japanese"],
+    "genre": ["Self-Help", "Philosophy"],
+    "publisher": "Penguin Life",
+    "pages": 208,
+    "format": "Ebook",
+    "rating": 4.3
+  }
+]
