@@ -1,5 +1,18 @@
-env/
-__pycache__
+
+# Environment variables
 .env
+.env.*
+!.env.example
+
+# Python
 venv/
-fastapi_local_backup.dump
+__pycache__/
+*.pyc
+
+# Database backups
+*.dump
+*.sql
+
+# IDE
+.idea/
+.vscode/
