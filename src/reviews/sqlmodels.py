@@ -6,7 +6,6 @@ from sqlalchemy.dialects import postgresql as pg
 import src
 from src.books import sqlmodels
 
-
 class Reviews(SQLModel, table=True):
     __tablename__ = 'reviews'
     uid: uuid.UUID = Field(
