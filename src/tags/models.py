@@ -15,7 +15,7 @@ class ProgressTags(StrEnum):
     RE_READING = "Re-Reading"
 
 
-class TagEntryResponseModel(BaseModel):
+class TagEntryModel(BaseModel):
     user_id: uuid.UUID
     book_id: uuid.UUID
     tag: str
@@ -23,6 +23,11 @@ class TagEntryResponseModel(BaseModel):
     tag_updated_at: datetime
 
 
-class TagResponseModel(BaseModel):
+class TagCreateResponseModel(BaseModel):
     message: str
-    data: TagEntryResponseModel
+    data: TagEntryModel
+
+
+class TagUpdateResponseModel(BaseModel):
+    message: str
+    data: TagEntryModel

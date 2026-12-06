@@ -4,7 +4,7 @@ from fastapi.responses import JSONResponse
 from src.auth.dependencies import AccessTokenBearer
 from src.books.service import BookService
 from src.db.main import get_session
-from src.tags.models import ProgressTags, TagResponseModel, TagResponseModel
+from src.tags.models import ProgressTags, TagCreateResponseModel, TagUpdateResponseModel
 from src.tags.services import TagService
 from sqlalchemy.ext.asyncio import AsyncSession
 import uuid
@@ -15,7 +15,7 @@ tag_service = TagService()
 book_service = BookService()
 
 
-@tag_router.put("/books/{book_uid}/tags",response_model=TagResponseModel)
+@tag_router.put("/books/{book_uid}/tags")
 async def add_tag_to_book_by_user(book_uid: str,tag_name: str, token_details = Depends(access_token_bearer), session = Depends(get_session)):
     user_uid = token_details.get("user")['uid'] if token_details.get("user") else None
     if not user_uid:
@@ -30,20 +30,20 @@ async def add_tag_to_book_by_user(book_uid: str,tag_name: str, token_details = D
                                                           tag_name=tag_name,
                                                           session=session)
             if isNewEntry:
-                response = TagResponseModel(
+                response = TagCreateResponseModel(
                                 message="Tag added successfully!",
                                 data=tag_entry.model_dump(mode='json')
                             ).model_dump(mode='json')
                 return JSONResponse(content=response, status_code=status.HTTP_201_CREATED)
             else:
-                response = TagResponseModel(
+                response = TagUpdateResponseModel(
                                 message="Tags updated successfully!",
                                 data=tag_entry.model_dump(mode='json')
                             ).model_dump(mode='json')
                 return JSONResponse(content=response, status_code=status.HTTP_200_OK)
 
 
-@tag_router.patch("/books/{book_uid}/tags/removetag", response_model=TagResponseModel, status_code=200)
+@tag_router.patch("/books/{book_uid}/tags/removetag", response_model=TagUpdateResponseModel, status_code=200)
 async def remove_tag_from_book_by_user(book_uid: str, token_details = Depends(access_token_bearer), session = Depends(get_session)):
     user_uid = token_details.get("user")['uid'] if token_details.get("user") else None
     if not user_uid:
@@ -56,7 +56,7 @@ async def remove_tag_from_book_by_user(book_uid: str, token_details = Depends(ac
             tag_entry = await tag_service.remove_tag_from_book_by_user(user_email=token_details.get("user")['email'],
                                                           book_uid=book_uid,
                                                           session=session)
-            response = TagResponseModel(
+            response = TagUpdateResponseModel(
                             message="Tag removed successfully!",
                             data=tag_entry.model_dump(mode='json')
                         ).model_dump(mode='json')

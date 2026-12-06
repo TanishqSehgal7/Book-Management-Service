@@ -24,8 +24,7 @@ class TagsOnBookByUser(SQLModel, table=True):
     tag_added_at: datetime = Field(
         sa_column=Column(
             pg.TIMESTAMP, 
-            default=datetime.now, 
-            onupdate=datetime.now
+            default=datetime.now
         )
     )
     tag_updated_at: datetime = Field(

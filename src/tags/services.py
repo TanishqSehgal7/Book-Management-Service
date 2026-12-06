@@ -58,9 +58,10 @@ class TagService:
                 session.add(tag_entry)
                 isNewEntry = True
             else:
-                # Assign a new list so the JSONB value is marked as changed.
+                # assign new tag value to the existing tag entry and update the updated_at timestamp
                 tag_entry.tag = progress_tag.value
                 tag_entry.tag_updated_at = datetime.now()
+                session.add(tag_entry)
 
             await session.commit()
             await session.refresh(tag_entry)
@@ -115,7 +116,6 @@ class TagService:
                     status_code=status.HTTP_404_NOT_FOUND,
                     detail=f"Tag not found for the book with id: {book_uid} for the user with email: {user_email}",
                 )
-
             return tag_entry
 
         except HTTPException:
