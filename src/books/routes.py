@@ -8,6 +8,7 @@ from src.db.main import get_session
 from typing import List
 import uuid
 from sqlalchemy.ext.asyncio import AsyncSession
+from src.errors_exceptions import BookNotFoundException, InvalidTokenException, UserNotFoundException
 from src.reviews.service import ReviewService
 import logging
 
@@ -18,21 +19,24 @@ access_token_bearer = AccessTokenBearer()
 roleChecker = RoleChecker(allowed_role=["admin", "user"])
 
 
-# @book_router.get("/getBooks",response_model=List[Book], status_code=status.HTTP_200_OK, dependencies=[Depends(roleChecker)])
-# async def get_books(session: AsyncSession = Depends(get_session), token_details: dict = Depends(access_token_bearer)) -> dict:
-#     print(f"User details from token: {token_details}")  # Debugging statement
-#     books = await book_service.get_all_books(session)
-#     return JSONResponse(content={"message": "Books fetched successfully", "data": [book.model_dump(mode='json') for book in books]}, status_code=status.HTTP_200_OK)
+@book_router.get("/getBooks",response_model=List[Book], status_code=status.HTTP_200_OK)
+async def get_books(session: AsyncSession = Depends(get_session)) -> dict:
+    books = await book_service.get_all_books(session)
+    if books is None or len(books) == 0:
+        return JSONResponse(content={"message": "No books found", "data": []}, status_code=status.HTTP_200_OK)
+    return JSONResponse(content={"message": "Books fetched successfully", "data": [book.model_dump(mode='json') for book in books]}, status_code=status.HTTP_200_OK)
 
-@book_router.get("/getBooks",response_model=List[Book], status_code=status.HTTP_200_OK, dependencies=[Depends(roleChecker)])
+@book_router.get("/getUserBooks",response_model=List[Book], status_code=status.HTTP_200_OK, dependencies=[Depends(roleChecker)])
 async def get_books_by_user(session: AsyncSession = Depends(get_session), token_details: dict
     = Depends(access_token_bearer)) -> dict:
     print(f"User details from token: {token_details}")  # Debugging statement
     user_uid = token_details.get("user")['uid'] if token_details.get("user") else None
     if not user_uid:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User UID not found in token")
+        raise UserNotFoundException
     else:
         books = await book_service.get_user_books(user_uid, session)
+        if not books:
+            return JSONResponse(content={"message": "No books found for the user", "data": []}, status_code=status.HTTP_200_OK)
         return JSONResponse(content={"message": "Books fetched successfully", "data": [book.model_dump(mode='json') for book in books]}, status_code=status.HTTP_200_OK)
 
 @book_router.post("/createBook", status_code=status.HTTP_201_CREATED, dependencies=[Depends(roleChecker)])
@@ -40,7 +44,7 @@ async def create_book(book:BookCreateModel, session: AsyncSession = Depends(get_
     print(f"User details from token: {token_details}")  # Debugging statement
     user_uid = token_details.get("user")['uid'] if token_details.get("user") else None
     if not user_uid:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User UID not found in token")
+        raise InvalidTokenException
     else:
         new_book = await book_service.create_book(book, user_uid, session)
         return JSONResponse(content={"message": "Book created successfully", "data": new_book.model_dump(mode='json')}, status_code=status.HTTP_201_CREATED)
@@ -54,7 +58,7 @@ async def get_book_by_id(book_uid: uuid.UUID, session: AsyncSession = Depends(ge
     reviews = await review_service.get_reviews_by_book_id(book_uid, session)
     logging.info(f"Reviews fetched successfully for book {book_uid}: {reviews}")  # Debugging statement
     if not book:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Book not found with id: {book_uid}")
+        raise BookNotFoundException
     return JSONResponse(
         content={"message": "Book fetched successfully", 
                  "data": book.model_dump(mode='json'), 
@@ -66,7 +70,7 @@ async def delete_book_by_id(book_uid: uuid.UUID, session: AsyncSession = Depends
     print(f"User details from token: {token_details}")  # Debugging statement
     bookToBeDeleted = await book_service.get_book_by_id(book_uid, session)
     if not bookToBeDeleted:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Book not found with id: {book_uid}")
+        raise BookNotFoundException
     await book_service.delete_book(book_uid, session)
     return JSONResponse(content={"message": "Book deleted successfully"}, status_code=status.HTTP_200_OK)
 
@@ -76,6 +80,6 @@ async def update_book(book_uid: uuid.UUID, bookUpdateData: BookUpdateModel, sess
     print(f"User details from token: {token_details}")  # Debugging statement
     bookToBeUpdated = await book_service.get_book_by_id(book_uid, session)
     if not bookToBeUpdated:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Book not found with id: {book_uid}")
+        raise BookNotFoundException
     bookToBeUpdated = await book_service.update_book(book_uid, bookUpdateData, session)
     return JSONResponse(content={"message": "Book updated successfully", "data": bookToBeUpdated}, status_code=status.HTTP_200_OK)

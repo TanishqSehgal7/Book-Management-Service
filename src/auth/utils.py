@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 from src.config import Config
 import uuid
 import logging
+from src.errors_exceptions import InvalidTokenException, RevokedTokenException
 
 password_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
@@ -47,8 +48,8 @@ def decode_access_token(token: str) -> dict:
         return token_data
     except jwt.ExpiredSignatureError:
         logging.error("Token has expired")  # Log the error
-        raise Exception("Token has expired")
+        raise RevokedTokenException
     except jwt.InvalidTokenError:
         logging.error("Invalid token")  # Log the error
-        raise Exception("Invalid token")
+        raise InvalidTokenException
 

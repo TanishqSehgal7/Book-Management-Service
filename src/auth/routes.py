@@ -10,6 +10,7 @@ from src.auth.utils import create_access_token
 import logging
 from src.auth.dependencies import AccessTokenBearer, RefreshTokenBearer, get_current_user, RoleChecker
 from src.db.redis import add_jti_to_blocklist, JTI_EXPIRY
+from src.errors_exceptions import InvalidCredentialsException, InternalServerErrorException
 
 
 auth_router = APIRouter()
@@ -20,12 +21,8 @@ roleChecker = RoleChecker(allowed_role=["admin", "user"])
 @auth_router.post("/signup", status_code=status.HTTP_201_CREATED, response_model=UserSignUpResponseModel)
 async def user_signup(user_signup_data: UserSignUpModel, session: AsyncSession = Depends(get_session)):
     email = user_signup_data.email
-    user_exists = await auth_service.does_user_exist(email,session)
-    if user_exists:
-        return JSONResponse(content={"message": "User already exists with this email"}, status_code=status.HTTP_400_BAD_REQUEST)
-    else:
-        new_user = await auth_service.create_user(user_signup_data, session)
-        return JSONResponse(content={"message": "User created successfully", "user": {"id": str(new_user.uid), "email": new_user.email}})
+    new_user = await auth_service.create_user(user_signup_data, session)
+    return JSONResponse(content={"message": "User created successfully", "user": {"id": str(new_user.uid), "email": new_user.email}})
 
 
 # JWT - JSON Web Token (a client side authentication mechanism that allows the 
@@ -48,10 +45,7 @@ async def user_signup(user_signup_data: UserSignUpModel, session: AsyncSession =
 async def user_login(user_login_data: UserLoginModel, session: AsyncSession = Depends(get_session)):
     email = user_login_data.email
     password = user_login_data.password
-    user = await auth_service.get_user_by_email(email, session)
-    if not user:
-        logging.error(f"User with email {email} not found")
-        return JSONResponse(status_code=status.HTTP_404_NOT_FOUND, content={"message": "User not found with this email"})
+    user = await auth_service.get_existing_user_by_email(email, session)
     
     if user is not None:
         is_password_valid = verify_password(password, user.password)
@@ -82,11 +76,8 @@ async def user_login(user_login_data: UserLoginModel, session: AsyncSession = De
                 content={"message": "Logged in Successfully!", "data": login_response},
                 status_code=status.HTTP_200_OK
             )
-    else:
-        return JSONResponse(
-            content={"message": "Invalid email or password"},
-            status_code=status.HTTP_401_UNAUTHORIZED
-        )
+        else:
+            raise InvalidCredentialsException
 
 @auth_router.get("/refresh_token", status_code=status.HTTP_200_OK)
 async def refresh_token(token_details: dict = Depends(RefreshTokenBearer())):
@@ -99,8 +90,7 @@ async def refresh_token(token_details: dict = Depends(RefreshTokenBearer())):
         return JSONResponse(content={"New Access Token": new_access_token}, 
                             status_code=status.HTTP_200_OK
         )
-    raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, 
-                        detail="Refresh token has expired. Please log in again.")
+    raise InternalServerErrorException
 
 
 @auth_router.get("/logout", status_code=status.HTTP_200_OK)

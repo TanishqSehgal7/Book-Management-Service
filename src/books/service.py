@@ -4,6 +4,7 @@ from src.books.models import BookCreateModel, BookUpdateModel
 from sqlmodel import select, desc
 from datetime import datetime
 import uuid
+from src.errors_exceptions import BookNotFoundException
 
 class BookService:
     
@@ -17,7 +18,9 @@ class BookService:
         statement = select(Book).where(Book.uid == book_uid)
         results = await session.execute(statement)
         book = results.scalar_one_or_none()
-        return book if book is not None else None
+        if book is None:
+            raise BookNotFoundException
+        return book
 
     async def get_user_books(self, user_uid: str, session: AsyncSession):
         statement = select(Book).where(Book.user_uid == user_uid).order_by(desc(Book.created_at))

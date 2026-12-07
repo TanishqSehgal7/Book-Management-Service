@@ -8,6 +8,7 @@ from src.db.redis import token_in_blocklist
 from src.db.main import get_session
 from src.auth.service import AuthService
 from typing import List
+from src.errors_exceptions import AccessTokeRequriedException, RefreshTokenRequiredException, InsufficientPermissionsException, UserNotFoundException, RevokedTokenException, InvalidTokenException
 
 auth_service = AuthService()
 
@@ -22,12 +23,10 @@ class TokenBearer(HTTPBearer):
         token_data = decode_access_token(token)
          
         if not self.token_validate(token):
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, 
-                                 detail="Invalid or expired token")
+            raise InvalidTokenException
 
         if await token_in_blocklist(token_data.get("jti")):
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, 
-                                 detail={"message": "Token has been blocklisted. Please log in again."})
+            raise RevokedTokenException
          
         print(f"Creds Scheme: {creds.scheme}, Token: {creds.credentials}")  # Debugging statemen
         print(f"AccessTokenBearer called with credentials: {creds}")  # Debugging statement
@@ -50,14 +49,12 @@ class TokenBearer(HTTPBearer):
 class AccessTokenBearer(TokenBearer):
     def verify_token_data(self, token_data: dict) -> None:
         if token_data and token_data['refresh']:
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
-                                 detail="Please provide an access token, not a refresh token.")
+            raise AccessTokeRequriedException
 
 class RefreshTokenBearer(TokenBearer):
     def verify_token_data(self, token_data: dict) -> None:
         if token_data and not token_data['refresh']:
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
-                                 detail="Please provide a refresh token, not an access token.")
+            raise RefreshTokenRequiredException
 
 
 async def get_current_user(token_data: dict = Depends(AccessTokenBearer())
@@ -65,7 +62,7 @@ async def get_current_user(token_data: dict = Depends(AccessTokenBearer())
     user_email = token_data['user']['email']
     user = await auth_service.get_user_by_email(user_email, session)
     if not user:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+        raise UserNotFoundException
     return user
 
 
@@ -75,5 +72,5 @@ class RoleChecker:
 
     def __call__(self, current_user: dict = Depends(get_current_user)):
         if current_user.role not in self.allowed_role:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Operation not permitted")
+            raise InsufficientPermissionsException
         return True
